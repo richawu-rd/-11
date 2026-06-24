@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>유형별 해양사고 현황 대시보드</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --panel: #080808;
+      --panel2: #111111;
+      --line: #343434;
+      --line2: #555555;
+      --text: #ffffff;
+      --sub: #dddddd;
+      --muted: #aaaaaa;
+      --gold: #d4a017;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255,255,255,0.10), transparent 24%),
+        linear-gradient(180deg, #050505, #000000 420px);
+      color: var(--text);
+      font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", Arial, sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .wrap {
+      width: min(1180px, calc(100% - 48px));
+      margin: 0 auto;
+    }
+
+    header {
+      padding: 34px 0 76px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      margin-bottom: 68px;
+    }
+
+    .brand {
+      color: var(--text);
+      letter-spacing: 6px;
+    }
+
+    h1 {
+      max-width: 850px;
+      margin: 0;
+      font-size: clamp(48px, 7vw, 92px);
+      line-height: 1.04;
+      font-weight: 900;
+      letter-spacing: -4px;
+    }
+
+    .subtitle {
+      max-width: 820px;
+      margin: 26px 0 0;
+      color: var(--sub);
+      font-size: 22px;
+      line-height: 1.75;
+      font-weight: 800;
+    }
+
+    .period {
+      display: inline-block;
+      margin-top: 30px;
+      padding: 12px 26px;
+      border: 2px solid var(--text);
+      border-radius: 999px;
+      color: var(--text);
+      font-size: 17px;
+      font-weight: 900;
+    }
+
+    main {
+      padding: 56px 0 40px;
+    }
+
+    section {
+      margin-bottom: 64px;
+    }
+
+    h2 {
+      margin: 0 0 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: -1px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border: 1px solid var(--line);
+      background: var(--panel);
+    }
+
+    .card {
+      min-height: 156px;
+      padding: 24px;
+      border-right: 1px solid var(--line);
+    }
+
+    .card:last-child {
+      border-right: none;
+    }
+
+    .card-label {
+      color: var(--muted);
+      font-size: 16px;
+      font-weight: 900;
+      margin-bottom: 18px;
+    }
+
+    .card-value {
+      font-size: clamp(30px, 3vw, 46px);
+      line-height: 1.15;
+      font-weight: 900;
+      letter-spacing: -1.5px;
+    }
+
+    .card-note {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.45;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr 2fr auto;
+      gap: 18px;
+      padding: 22px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      align-items: end;
+    }
+
+    label {
+      display: block;
+      color: var(--sub);
+      font-size: 16px;
+      font-weight: 900;
+      margin-bottom: 9px;
+    }
+
+    select, button {
+      width: 100%;
+      height: 54px;
+      padding: 0 16px;
+      border: 2px solid var(--line2);
+      border-radius: 10px;
+      background: #050505;
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 900;
+      font-family: inherit;
+    }
+
+    select option {
+      background: #000000;
+      color: #ffffff;
+      font-size: 18px;
+    }
+
+    button {
+      min-width: 110px;
+      border-color: var(--text);
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: var(--text);
+      color: #000000;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .chart-box {
+      min-height: 480px;
+      padding: 24px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+    }
+
+    h3 {
+      margin: 0 0 18px;
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    svg {
+      width: 100%;
+      height: 390px;
+      display: block;
+    }
+
+    .axis {
+      stroke: var(--line2);
+      stroke-width: 2;
+    }
+
+    .gridline {
+      stroke: #1d1d1d;
+      stroke-width: 1;
+    }
+
+    .line {
+      fill: none;
+      stroke: var(--text);
+      stroke-width: 4;
+    }
+
+    .point {
+      fill: var(--gold);
+      stroke: var(--text);
+      stroke-width: 2;
+    }
+
+    .bar {
+      fill: var(--sub);
+    }
+
+    .bar.top {
+      fill: var(--gold);
+    }
+
+    .chart-label {
+      fill: var(--text);
+      font-size: 17px;
+      font-weight: 900;
+      font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", Arial, sans-serif;
+    }
+
+    .chart-value {
+      fill: var(--text);
+      font-size: 18px;
+      font-weight: 900;
+      font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", Arial, sans-serif;
+    }
+
+    .highlight-box {
+      min-height: 240px;
+      padding: 28px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+    }
+
+    .highlight-box p {
+      margin: 0;
+      color: var(--sub);
+      font-size: 25px;
+      line-height: 1.75;
+      font-weight: 900;
+    }
+
+    .gold {
+      color: var(--gold);
+    }
+
+    .table-card {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      overflow: hidden;
+    }
+
+    .table-scroll {
+      overflow: auto;
+      max-height: 620px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 980px;
+      border-collapse: collapse;
+      font-size: 18px;
+    }
+
+    th, td {
+      padding: 15px 16px;
+      border-bottom: 1px solid var(--line);
+      text-align: right;
+      white-space: nowrap;
+      font-weight: 900;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: #121212;
+      color: var(--text);
+      z-index: 1;
+    }
+
+    th:first-child, td:first-child {
+      text-align: center;
+    }
+
+    td {
+      color: var(--sub);
+    }
+
+    tr:hover td {
+      background: #151515;
+      color: var(--text);
+    }
+
+    footer {
+      padding: 40px 0 60px;
+      color: var(--muted);
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.7;
+      text-align: center;
+      border-top: 1px solid var(--line);
+    }
+
+    @media (max-width: 900px) {
+      .cards {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .card:nth-child(2) {
+        border-right: none;
+      }
+
+      .card:nth-child(1), .card:nth-child(2) {
+        border-bottom: 1px solid var(--line);
+      }
+
+      .controls {
+        grid-template-columns: 1fr;
+      }
+
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .wrap {
+        width: min(100% - 28px, 1180px);
+      }
+
+      h1 {
+        letter-spacing: -2px;
+      }
+
+      .cards {
+        grid-template-columns: 1fr;
+      }
+
+      .card {
+        border-right: none;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .card:last-child {
+        border-bottom: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="topbar">
+        <div class="brand">해양안전</div>
+        <div>해양사고 데이터 · 1998년~2012년 · 정적 대시보드</div>
+      </div>
+      <h1>유형별 해양사고 현황 대시보드</h1>
+      <p class="subtitle">유형별 해양사고 CSV 데이터를 기반으로 연도별 추이, 사고 유형별 합계, 최근 5년 변화를 확인하는 공개용 정적 페이지입니다.</p>
+      <div class="period">데이터 기간 · 1998년 ~ 2012년</div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section>
+      <h2>요약 지표</h2>
+      <div class="cards">
+        <div class="card">
+          <div class="card-label">전체 사고 건수</div>
+          <div class="card-value" id="totalCard">20,500건</div>
+          <div class="card-note">선택 기간 기준 자동 갱신</div>
+        </div>
+        <div class="card">
+          <div class="card-label">최다 발생 유형</div>
+          <div class="card-value" id="topTypeCard">총계</div>
+          <div class="card-note" id="topTypeNote">10,250건</div>
+        </div>
+        <div class="card">
+          <div class="card-label">충돌 최다 연도</div>
+          <div class="card-value">2004년</div>
+          <div class="card-note">충돌 기준 210건</div>
+        </div>
+        <div class="card">
+          <div class="card-label">최근 5년 합계</div>
+          <div class="card-value">7,224건</div>
+          <div class="card-note">2008년 ~ 2012년</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>검색 및 필터</h2>
+      <div class="controls">
+        <div>
+          <label for="startYear">시작 연도</label>
+          <select id="startYear"></select>
+        </div>
+        <div>
+          <label for="endYear">종료 연도</label>
+          <select id="endYear"></select>
+        </div>
+        <div>
+          <label for="typeFilter">사고 유형</label>
+          <select id="typeFilter"></select>
+        </div>
+        <button type="button" id="resetBtn">초기화</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>시각화</h2>
+      <div class="charts-grid">
+        <div class="chart-box">
+          <h3>연도별 총 사고 건수 추이</h3>
+          <svg id="lineChart" viewBox="0 0 760 390"></svg>
+        </div>
+        <div class="chart-box">
+          <h3>사고 유형별 합계</h3>
+          <svg id="barChart" viewBox="0 0 760 390"></svg>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="charts-grid">
+        <div class="chart-box">
+          <h3>최근 5년 추이</h3>
+          <svg id="recentChart" viewBox="0 0 760 390"></svg>
+        </div>
+        <div class="highlight-box">
+          <h3>최다 발생 유형 강조</h3>
+          <p id="highlightText"></p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>연도별 데이터 표</h2>
+      <div class="table-card">
+        <div class="table-scroll">
+          <table id="dataTable"></table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    사용 데이터: 1.1해양수산부_유형별 해양사고현황.csv<br>
+    부가티풍 검정 배경과 큰 글씨 중심의 미니멀 대시보드
+  </footer>
+
+  <script>
+    const rawData = [{"시점": 1998, "총계": 772, "충돌": 147, "접촉": 5, "좌초": 77, "전복": 14, "화재/폭발": 60, "침몰": 84, "행방불명": 4, "기관손상": 242, "추진기손상": 24, "키손상": 10, "속구손상": 2, "조난": 48, "시설물손상": 4, "인명사상": 8, "안전운항저해": 43, "해양오염": 0, "기타": 0, "합계": 1544}, {"시점": 1999, "총계": 849, "충돌": 173, "접촉": 2, "좌초": 68, "전복": 27, "화재/폭발": 67, "침몰": 90, "행방불명": 4, "기관손상": 269, "추진기손상": 18, "키손상": 15, "속구손상": 2, "조난": 24, "시설물손상": 2, "인명사상": 13, "안전운항저해": 73, "해양오염": 2, "기타": 0, "합계": 1698}, {"시점": 2000, "총계": 634, "충돌": 130, "접촉": 11, "좌초": 58, "전복": 19, "화재/폭발": 48, "침몰": 63, "행방불명": 2, "기관손상": 196, "추진기손상": 8, "키손상": 5, "속구손상": 1, "조난": 23, "시설물손상": 0, "인명사상": 19, "안전운항저해": 51, "해양오염": 0, "기타": 0, "합계": 1268}, {"시점": 2001, "총계": 610, "충돌": 141, "접촉": 15, "좌초": 60, "전복": 21, "화재/폭발": 62, "침몰": 72, "행방불명": 1, "기관손상": 135, "추진기손상": 8, "키손상": 6, "속구손상": 1, "조난": 25, "시설물손상": 1, "인명사상": 17, "안전운항저해": 44, "해양오염": 1, "기타": 0, "합계": 1220}, {"시점": 2002, "총계": 557, "충돌": 184, "접촉": 13, "좌초": 58, "전복": 29, "화재/폭발": 42, "침몰": 55, "행방불명": 0, "기관손상": 110, "추진기손상": 9, "키손상": 3, "속구손상": 0, "조난": 18, "시설물손상": 3, "인명사상": 20, "안전운항저해": 13, "해양오염": 0, "기타": 0, "합계": 1114}, {"시점": 2003, "총계": 531, "충돌": 182, "접촉": 9, "좌초": 65, "전복": 22, "화재/폭발": 53, "침몰": 50, "행방불명": 2, "기관손상": 57, "추진기손상": 12, "키손상": 1, "속구손상": 2, "조난": 21, "시설물손상": 0, "인명사상": 43, "안전운항저해": 12, "해양오염": 0, "기타": 0, "합계": 1062}, {"시점": 2004, "총계": 804, "충돌": 210, "접촉": 12, "좌초": 75, "전복": 35, "화재/폭발": 57, "침몰": 69, "행방불명": 1, "기관손상": 147, "추진기손상": 17, "키손상": 12, "속구손상": 0, "조난": 45, "시설물손상": 1, "인명사상": 80, "안전운항저해": 42, "해양오염": 1, "기타": 0, "합계": 1608}, {"시점": 2005, "총계": 658, "충돌": 172, "접촉": 10, "좌초": 46, "전복": 22, "화재/폭발": 71, "침몰": 45, "행방불명": 1, "기관손상": 166, "추진기손상": 17, "키손상": 14, "속구손상": 0, "조난": 16, "시설물손상": 2, "인명사상": 34, "안전운항저해": 41, "해양오염": 1, "기타": 0, "합계": 1316}, {"시점": 2006, "총계": 657, "충돌": 167, "접촉": 17, "좌초": 66, "전복": 16, "화재/폭발": 41, "침몰": 25, "행방불명": 0, "기관손상": 195, "추진기손상": 11, "키손상": 14, "속구손상": 0, "조난": 11, "시설물손상": 1, "인명사상": 20, "안전운항저해": 68, "해양오염": 5, "기타": 0, "합계": 1314}, {"시점": 2007, "총계": 566, "충돌": 148, "접촉": 9, "좌초": 39, "전복": 21, "화재/폭발": 37, "침몰": 19, "행방불명": 1, "기관손상": 185, "추진기손상": 4, "키손상": 17, "속구손상": 0, "조난": 8, "시설물손상": 1, "인명사상": 11, "안전운항저해": 65, "해양오염": 1, "기타": 0, "합계": 1132}, {"시점": 2008, "총계": 480, "충돌": 125, "접촉": 15, "좌초": 32, "전복": 8, "화재/폭발": 25, "침몰": 18, "행방불명": 0, "기관손상": 145, "추진기손상": 7, "키손상": 14, "속구손상": 0, "조난": 11, "시설물손상": 2, "인명사상": 17, "안전운항저해": 61, "해양오염": 0, "기타": 0, "합계": 960}, {"시점": 2009, "총계": 723, "충돌": 160, "접촉": 10, "좌초": 43, "전복": 18, "화재/폭발": 34, "침몰": 22, "행방불명": 2, "기관손상": 253, "추진기손상": 16, "키손상": 29, "속구손상": 0, "조난": 16, "시설물손상": 1, "인명사상": 21, "안전운항저해": 96, "해양오염": 2, "기타": 0, "합계": 1446}, {"시점": 2010, "총계": 737, "충돌": 174, "접촉": 22, "좌초": 64, "전복": 17, "화재/폭발": 25, "침몰": 22, "행방불명": 0, "기관손상": 236, "추진기손상": 8, "키손상": 24, "속구손상": 1, "조난": 9, "시설물손상": 4, "인명사상": 33, "안전운항저해": 91, "해양오염": 7, "기타": 0, "합계": 1474}, {"시점": 2011, "총계": 946, "충돌": 208, "접촉": 23, "좌초": 64, "전복": 38, "화재/폭발": 57, "침몰": 27, "행방불명": 0, "기관손상": 261, "추진기손상": 13, "키손상": 18, "속구손상": 1, "조난": 41, "시설물손상": 4, "인명사상": 82, "안전운항저해": 101, "해양오염": 8, "기타": 0, "합계": 1892}, {"시점": 2012, "총계": 726, "충돌": 157, "접촉": 21, "좌초": 53, "전복": 25, "화재/폭발": 55, "침몰": 26, "행방불명": 11, "기관손상": 178, "추진기손상": 7, "키손상": 13, "속구손상": 0, "조난": 44, "시설물손상": 3, "인명사상": 57, "안전운항저해": 68, "해양오염": 8, "기타": 0, "합계": 1452}];
+    const columns = ["시점", "총계", "충돌", "접촉", "좌초", "전복", "화재/폭발", "침몰", "행방불명", "기관손상", "추진기손상", "키손상", "속구손상", "조난", "시설물손상", "인명사상", "안전운항저해", "해양오염", "기타", "합계"];
+    const typeColumns = ["총계", "충돌", "접촉", "좌초", "전복", "화재/폭발", "침몰", "행방불명", "기관손상", "추진기손상", "키손상", "속구손상", "조난", "시설물손상", "인명사상", "안전운항저해", "해양오염", "기타"];
+    const yearCol = "시점";
+
+    const startYear = document.getElementById("startYear");
+    const endYear = document.getElementById("endYear");
+    const typeFilter = document.getElementById("typeFilter");
+    const resetBtn = document.getElementById("resetBtn");
+
+    const years = [...new Set(rawData.map(row => Number(row[yearCol])))].sort((a, b) => a - b);
+
+    function fmt(n) {
+      return Number(n || 0).toLocaleString("ko-KR");
+    }
+
+    function makeSvg(tag) {
+      return document.createElementNS("http://www.w3.org/2000/svg", tag);
+    }
+
+    function addText(svg, x, y, text, className = "chart-label", anchor = "middle") {
+      const t = makeSvg("text");
+      t.setAttribute("x", x);
+      t.setAttribute("y", y);
+      t.setAttribute("class", className);
+      t.setAttribute("text-anchor", anchor);
+      t.textContent = text;
+      svg.appendChild(t);
+      return t;
+    }
+
+    function initControls() {
+      startYear.innerHTML = "";
+      endYear.innerHTML = "";
+      typeFilter.innerHTML = "";
+
+      years.forEach(y => {
+        const a = document.createElement("option");
+        a.value = String(y);
+        a.textContent = y + "년";
+        startYear.appendChild(a);
+
+        const b = document.createElement("option");
+        b.value = String(y);
+        b.textContent = y + "년";
+        endYear.appendChild(b);
+      });
+
+      startYear.value = String(years[0]);
+      endYear.value = String(years[years.length - 1]);
+
+      const all = document.createElement("option");
+      all.value = "__ALL__";
+      all.textContent = "전체 사고 유형";
+      typeFilter.appendChild(all);
+
+      typeColumns.forEach(type => {
+        const opt = document.createElement("option");
+        opt.value = type;
+        opt.textContent = type;
+        typeFilter.appendChild(opt);
+      });
+    }
+
+    function getRows() {
+      let s = Number(startYear.value);
+      let e = Number(endYear.value);
+
+      if (s > e) {
+        const temp = s;
+        s = e;
+        e = temp;
+      }
+
+      return rawData
+        .filter(row => Number(row[yearCol]) >= s && Number(row[yearCol]) <= e)
+        .sort((a, b) => Number(a[yearCol]) - Number(b[yearCol]));
+    }
+
+    function typeSums(rows) {
+      return typeColumns
+        .map(type => {
+          return {
+            type,
+            value: rows.reduce((sum, row) => sum + Number(row[type] || 0), 0)
+          };
+        })
+        .sort((a, b) => b.value - a.value);
+    }
+
+    function updateCards(rows) {
+      const selected = typeFilter.value;
+      const total = rows.reduce((sum, row) => {
+        if (selected === "__ALL__") return sum + Number(row["합계"] || 0);
+        return sum + Number(row[selected] || 0);
+      }, 0);
+
+      const sums = typeSums(rows);
+      const top = sums[0] || { type: "-", value: 0 };
+
+      document.getElementById("totalCard").textContent = fmt(total) + "건";
+      document.getElementById("topTypeCard").textContent = top.type;
+      document.getElementById("topTypeNote").textContent = fmt(top.value) + "건";
+      document.getElementById("highlightText").innerHTML =
+        "현재 선택한 기간에서 가장 많이 발생한 사고 유형은 " +
+        "<span class='gold'>" + top.type + "</span>이며, 총 " +
+        "<span class='gold'>" + fmt(top.value) + "건</span>입니다. " +
+        "연도와 사고 유형 필터를 바꾸면 표와 그래프가 즉시 갱신됩니다.";
+    }
+
+    function renderTable(rows) {
+      const selected = typeFilter.value;
+      const displayCols = selected === "__ALL__" ? columns : [yearCol, selected, "합계"];
+      const table = document.getElementById("dataTable");
+
+      let html = "<thead><tr>";
+      displayCols.forEach(col => {
+        html += "<th>" + col + "</th>";
+      });
+      html += "</tr></thead><tbody>";
+
+      rows.forEach(row => {
+        html += "<tr>";
+        displayCols.forEach(col => {
+          const value = row[col];
+          html += "<td>" + (typeof value === "number" ? fmt(value) : value) + "</td>";
+        });
+        html += "</tr>";
+      });
+
+      html += "</tbody>";
+      table.innerHTML = html;
+    }
+
+    function drawLine(svgId, rows, valueKey) {
+      const svg = document.getElementById(svgId);
+      svg.innerHTML = "";
+
+      if (!rows.length) return;
+
+      const W = 760;
+      const H = 390;
+      const m = { left: 92, right: 50, top: 56, bottom: 74 };
+      const iw = W - m.left - m.right;
+      const ih = H - m.top - m.bottom;
+      const values = rows.map(row => Number(row[valueKey] || 0));
+      const maxVal = Math.max(...values, 1);
+
+      for (let i = 0; i <= 4; i++) {
+        const y = m.top + ih - (ih * i / 4);
+        const grid = makeSvg("line");
+        grid.setAttribute("x1", m.left);
+        grid.setAttribute("y1", y);
+        grid.setAttribute("x2", W - m.right);
+        grid.setAttribute("y2", y);
+        grid.setAttribute("class", i === 0 ? "axis" : "gridline");
+        svg.appendChild(grid);
+
+        addText(svg, 14, y + 6, fmt(Math.round(maxVal * i / 4)), "chart-label", "start");
+      }
+
+      const yAxis = makeSvg("line");
+      yAxis.setAttribute("x1", m.left);
+      yAxis.setAttribute("y1", m.top);
+      yAxis.setAttribute("x2", m.left);
+      yAxis.setAttribute("y2", H - m.bottom);
+      yAxis.setAttribute("class", "axis");
+      svg.appendChild(yAxis);
+
+      const x = i => m.left + (rows.length === 1 ? iw / 2 : i * iw / (rows.length - 1));
+      const y = v => m.top + ih - (v / maxVal) * ih;
+
+      let d = "";
+      rows.forEach((row, i) => {
+        const px = x(i);
+        const py = y(Number(row[valueKey] || 0));
+        d += (i === 0 ? "M " : " L ") + px + " " + py;
+      });
+
+      const path = makeSvg("path");
+      path.setAttribute("d", d);
+      path.setAttribute("class", "line");
+      svg.appendChild(path);
+
+      rows.forEach((row, i) => {
+        const value = Number(row[valueKey] || 0);
+        const px = x(i);
+        const py = y(value);
+
+        const circle = makeSvg("circle");
+        circle.setAttribute("cx", px);
+        circle.setAttribute("cy", py);
+        circle.setAttribute("r", 6);
+        circle.setAttribute("class", "point");
+        svg.appendChild(circle);
+
+        const show = rows.length <= 9 || i === 0 || i === rows.length - 1 || i % Math.ceil(rows.length / 6) === 0;
+        if (show) {
+          addText(svg, px, Math.max(24, py - 14), fmt(value), "chart-value");
+          addText(svg, px, H - 28, row[yearCol] + "년", "chart-label");
+        }
+      });
+    }
+
+    function drawBars(rows) {
+      const svg = document.getElementById("barChart");
+      svg.innerHTML = "";
+
+      const sums = typeSums(rows).slice(0, 10);
+      if (!sums.length) return;
+
+      const W = 760;
+      const H = 390;
+      const m = { left: 230, right: 115, top: 20, bottom: 30 };
+      const iw = W - m.left - m.right;
+      const maxVal = Math.max(...sums.map(d => d.value), 1);
+      const rowH = Math.min(32, (H - m.top - m.bottom) / sums.length - 6);
+
+      sums.forEach((d, i) => {
+        const y = m.top + i * (rowH + 8);
+        const w = d.value / maxVal * iw;
+
+        addText(svg, m.left - 14, y + rowH * 0.72, d.type, "chart-label", "end");
+
+        const rect = makeSvg("rect");
+        rect.setAttribute("x", m.left);
+        rect.setAttribute("y", y);
+        rect.setAttribute("width", Math.max(2, w));
+        rect.setAttribute("height", rowH);
+        rect.setAttribute("class", i === 0 ? "bar top" : "bar");
+        svg.appendChild(rect);
+
+        addText(svg, m.left + w + 12, y + rowH * 0.72, fmt(d.value), "chart-value", "start");
+      });
+    }
+
+    function updateAll() {
+      const rows = getRows();
+      const selected = typeFilter.value;
+      const lineKey = selected === "__ALL__" ? "합계" : selected;
+
+      updateCards(rows);
+      renderTable(rows);
+      drawLine("lineChart", rows, lineKey);
+      drawBars(rows);
+      drawLine("recentChart", rows.slice(-5), lineKey);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      initControls();
+      updateAll();
+
+      startYear.addEventListener("change", updateAll);
+      endYear.addEventListener("change", updateAll);
+      typeFilter.addEventListener("change", updateAll);
+      resetBtn.addEventListener("click", () => {
+        startYear.value = String(years[0]);
+        endYear.value = String(years[years.length - 1]);
+        typeFilter.value = "__ALL__";
+        updateAll();
+      });
+    });
+  </script>
+</body>
+</html>
